@@ -8,7 +8,7 @@ import { useUser } from '@clerk/nextjs';
 import { useState } from 'react';
 
 export function ConditionStep() {
-  const { formData, setFormData, setCurrentStep, tenantId } = useFormContext();
+  const { formData, setFormData, setCurrentStep, orgId } = useFormContext();
   const submitAssessment = useMutation(api.assessments.submitAssessment);
   const router = useRouter();
   const { user } = useUser();
@@ -27,7 +27,7 @@ export function ConditionStep() {
     }
     try {
       const assessmentId = await submitAssessment({
-        tenantId: tenantId as any,
+        orgId: orgId as any,
         userId: user.id as any,
         vehicle: {
           vin: formData.vin,

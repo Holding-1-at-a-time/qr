@@ -20,9 +20,9 @@ function FormSteps() {
   }
 }
 
-export function MultiStepForm({ tenantId }: { tenantId: string }) {
+export function MultiStepForm({ orgId }: { orgId: string }) {
   return (
-    <FormProvider tenantId={tenantId}>
+    <FormProvider orgId={orgId}>
       <div className="max-w-2xl mx-auto p-8 bg-white rounded-lg shadow-md">
         <FormSteps />
       </div>

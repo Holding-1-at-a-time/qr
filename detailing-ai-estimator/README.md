@@ -76,7 +76,7 @@ This is a Next.js application that allows clients of a detailing business to get
 
 ## How it Works
 
-1.  A client scans a QR code that contains a link to the application, with the `tenantId` in the URL.
+1.  A client scans a QR code that contains a link to the application, with the `orgId` in the URL.
 2.  The client is taken to a landing page where they can start the self-assessment.
 3.  The client fills out a multi-step form with their information, vehicle details, and a description of the vehicle's condition.
 4.  The client can use the VIN scanner to automatically populate the vehicle details. The application uses a free VIN decoding API to get the vehicle's make, model, and year.

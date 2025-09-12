@@ -4,7 +4,7 @@ import { api } from "./_generated/api";
 
 export const submitAssessment = mutation({
   args: {
-    tenantId: v.id("tenants"),
+    orgId: v.id("organizations"),
     userId: v.id("users"),
     vehicle: v.object({
       vin: v.string(),
@@ -22,7 +22,7 @@ export const submitAssessment = mutation({
 
     // 2. Create the assessment
     const assessmentId = await ctx.db.insert("assessments", {
-      tenantId: args.tenantId,
+      orgId: args.orgId,
       userId: args.userId,
       vehicleId,
       conditionNotes: args.conditionNotes,
@@ -89,7 +89,7 @@ export const getPricing = action({
       // Save the estimate to the database
       await ctx.runMutation(api.assessments.saveEstimate, {
         assessmentId: args.assessmentId,
-        tenantId: assessment.tenantId,
+        orgId: assessment.orgId,
         amount: estimatedPrice,
         breakdown: {
           base: estimatedPrice - 20,
@@ -103,7 +103,7 @@ export const getPricing = action({
       const estimatedPrice = Math.floor(Math.random() * (500 - 100 + 1)) + 100;
       await ctx.runMutation(api.assessments.saveEstimate, {
         assessmentId: args.assessmentId,
-        tenantId: assessment.tenantId,
+        orgId: assessment.orgId,
         amount: estimatedPrice,
         breakdown: {
           base: estimatedPrice - 20,
@@ -118,14 +118,14 @@ export const getPricing = action({
 export const saveEstimate = mutation({
     args: {
         assessmentId: v.id("assessments"),
-        tenantId: v.id("tenants"),
+        orgId: v.id("organizations"),
         amount: v.number(),
         breakdown: v.any(),
     },
     handler: async (ctx, args) => {
         await ctx.db.insert("estimates", {
             assessmentId: args.assessmentId,
-            tenantId: args.tenantId,
+            orgId: args.orgId,
             amount: args.amount,
             breakdown: args.breakdown,
         });

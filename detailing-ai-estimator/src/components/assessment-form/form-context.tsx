@@ -14,7 +14,7 @@ type FormState = {
 };
 
 type FormContextType = {
-  tenantId: string;
+  orgId: string;
   formData: FormState;
   setFormData: (data: FormState) => void;
   currentStep: number;
@@ -23,7 +23,7 @@ type FormContextType = {
 
 const FormContext = createContext<FormContextType | undefined>(undefined);
 
-export function FormProvider({ children, tenantId }: { children: ReactNode, tenantId: string }) {
+export function FormProvider({ children, orgId }: { children: ReactNode, orgId: string }) {
   const [formData, setFormData] = useState<FormState>({
     clientName: '',
     clientEmail: '',
@@ -37,7 +37,7 @@ export function FormProvider({ children, tenantId }: { children: ReactNode, tena
   const [currentStep, setCurrentStep] = useState(1);
 
   return (
-    <FormContext.Provider value={{ tenantId, formData, setFormData, currentStep, setCurrentStep }}>
+    <FormContext.Provider value={{ orgId, formData, setFormData, currentStep, setCurrentStep }}>
       {children}
     </FormContext.Provider>
   );
