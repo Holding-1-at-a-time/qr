@@ -12,6 +12,7 @@ export default defineSchema({
     email: v.string(),
     clerkUserId: v.string(),
     tenantId: v.optional(v.id("tenants")),
+    role: v.optional(v.string()), // "Admin", "Detailer", "Client"
   }).index("by_clerk_user_id", ["clerkUserId"]),
 
   vehicles: defineTable({
@@ -27,7 +28,7 @@ export default defineSchema({
     vehicleId: v.id("vehicles"),
     conditionNotes: v.string(),
     status: v.string(), // e.g., 'pending', 'completed'
-  }),
+  }).index("by_tenantId", ["tenantId"]),
 
   estimates: defineTable({
     assessmentId: v.id("assessments"),
