@@ -43,4 +43,48 @@ export default defineSchema({
     vectorField: "embedding",
     dimensions: 1536, // Example dimension, should match your embedding model
   }),
+
+  clients: defineTable({
+    tenantId: v.id("tenants"),
+    name: v.optional(v.string()),
+    phone: v.string(),
+  }).index("by_phone", ["tenantId", "phone"]),
+
+  calls: defineTable({
+    tenantId: v.id("tenants"),
+    // Status of the call processing
+    status: v.union(
+      v.literal("processing"),
+      v.literal("completed"),
+      v.literal("failed")
+    ),
+    // The audio recording of the call
+    audioFileId: v.optional(v.id("_storage")),
+    // The transcript of the call
+    transcription: v.optional(v.string()),
+    // A brief summary of the call
+    summary: v.optional(v.string()),
+    // The ID of the text stream for the summary
+    summaryTextId: v.optional(v.id("texts")),
+    // Structured data extracted from the call
+    structuredData: v.optional(v.any()), // Store a JSON object
+  }),
+
+  texts: defineTable({
+    text: v.string(),
+  }),
+
+  bookings: defineTable({
+    tenantId: v.id("tenants"),
+    clientId: v.id("clients"),
+    callId: v.id("calls"),
+    // Status of the booking
+    status: v.union(
+      v.literal("pending"),
+      v.literal("confirmed"),
+      v.literal("cancelled")
+    ),
+    // The proposed date for the booking
+    bookingDate: v.optional(v.string()),
+  }),
 });
