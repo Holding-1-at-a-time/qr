@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Detailing Image Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .form-container, .image-container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            grid-column: 1 / -1;
+            color: #4a4a4a;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #image-display {
+            width: 100%;
+            min-height: 300px;
+            border: 2px dashed #ccc;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #fafafa;
+        }
+        #generated-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 4px;
+        }
+        #download-link {
+            display: none;
+            margin-top: 1rem;
+            text-align: center;
+            padding: 0.75rem;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        #loader {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Car Detailing Image Generator</h1>
+
+        <div class="form-container">
+            <h2>Customize Your Image</h2>
+            <form id="prompt-form">
+                <div class="form-group">
+                    <label for="year">Year</label>
+                    <input type="number" id="year" name="year" value="2025" required>
+                </div>
+                <div class="form-group">
+                    <label for="make">Make</label>
+                    <input type="text" id="make" name="make" value="Ford" required>
+                </div>
+                <div class="form-group">
+                    <label for="model">Model</label>
+                    <input type="text" id="model" name="model" value="Mustang" required>
+                </div>
+                <div class="form-group">
+                    <label for="color">Color</label>
+                    <input type="text" id="color" name="color" value="Dark Gray" required>
+                </div>
+                <div class="form-group">
+                    <label for="service-type">Service Type</label>
+                    <select id="service-type" name="service_type">
+                        <option>Interior detailing</option>
+                        <option selected>Exterior wash and wax</option>
+                        <option>Ceramic coating application</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="background">Background & Setting</label>
+                    <select id="background" name="background">
+                        <option selected>Studio lighting</option>
+                        <option>Outdoors at sunset</option>
+                        <option>On a garage driveway</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="effects">Post-Detail Effects</label>
+                    <select id="effects" name="effects">
+                        <option selected>Water beading on the hood</option>
+                        <option>A deep, glossy shine</option>
+                        <option>Before and after split image</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="marketing-text">Marketing Text (Optional)</label>
+                    <input type="text" id="marketing-text" name="marketing_text" placeholder="e.g., Bring back the showroom shine!">
+                </div>
+                <button type="submit">Generate Image</button>
+            </form>
+        </div>
+
+        <div class="image-container">
+            <h2>Generated Image</h2>
+            <div id="image-display">
+                <img id="generated-image" src="" alt="Generated car image will appear here.">
+            </div>
+            <div id="loader">Loading...</div>
+            <a id="download-link" href="#" download="generated_detail_image.png">Download Image</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('prompt-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const loader = document.getElementById('loader');
+            const imageDisplay = document.getElementById('image-display');
+            const generatedImage = document.getElementById('generated-image');
+            const downloadLink = document.getElementById('download-link');
+
+            loader.style.display = 'block';
+            generatedImage.src = '';
+            generatedImage.style.display = 'none';
+            downloadLink.style.display = 'none';
+
+            const formData = {
+                year: form.year.value,
+                make: form.make.value,
+                model: form.model.value,
+                color: form.color.value,
+                service_type: form.service_type.value,
+                background: form.background.value,
+                effects: form.effects.value,
+                marketing_text: form.marketing_text.value,
+            };
+
+            try {
+                const response = await fetch('/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Something went wrong');
+                }
+
+                const data = await response.json();
+
+                if (data.image_data) {
+                    const imageUrl = `data:image/png;base64,${data.image_data}`;
+                    generatedImage.src = imageUrl;
+                    generatedImage.style.display = 'block';
+                    downloadLink.href = imageUrl;
+                    downloadLink.style.display = 'block';
+                }
+
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
